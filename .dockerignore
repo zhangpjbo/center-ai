@@ -1,0 +1,9 @@
+.git
+.env*
+.cargo/config.toml
+.claude
+.tools
+node_modules
+target
+artifacts
+__pycache__

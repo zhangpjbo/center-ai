@@ -1,0 +1,16 @@
+[build]
+# Limit parallel build jobs on low-memory hosts (e.g. 2 GB RAM).
+jobs = 1
+
+[http]
+# Set this in the ignored .cargo/config.toml when direct access is unavailable.
+# proxy = "http://127.0.0.1:7890"
+
+# Optional mirror for machines where crates.io is slow. For direct access to
+# this mirror, set http.proxy to "" and leave CARGO_HTTP_PROXY empty.
+# [source.crates-io]
+# replace-with = "rsproxy-sparse"
+#
+# [source.rsproxy-sparse]
+# registry = "sparse+https://rsproxy.cn/index/"
+

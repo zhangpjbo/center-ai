@@ -1,0 +1,2 @@
+ALTER TABLE channels ADD COLUMN deleted_at TIMESTAMPTZ;
+ALTER TABLE channel_keys ADD COLUMN revoked_at TIMESTAMPTZ;

@@ -1,0 +1,46 @@
+name: center-ai
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: ${APP_DATABASE_URL:?Set APP_DATABASE_URL for the dedicated application role}
+      APP_MASTER_KEY: ${APP_MASTER_KEY:?Set a persistent application encryption key}
+      APP_ADMIN_EMAIL: ${APP_ADMIN_EMAIL:-admin@center-ai.com}
+      APP_ADMIN_PASSWORD: ${APP_ADMIN_PASSWORD:?Set the initial administrator password}
+      APP_PUBLIC_ORIGIN: ${APP_PUBLIC_ORIGIN:?Set the public HTTPS origin}
+      APP_BIND: 0.0.0.0:8080
+      APP_STATIC_DIR: /app/static
+      APP_BACKUP_DIR: /app/backups
+      APP_ALLOW_PRIVATE_UPSTREAMS: "false"
+    ports:
+      - "127.0.0.1:${APP_PORT:-18080}:8080"
+    volumes:
+      - app_backups:/app/backups
+    depends_on:
+      postgres:
+        condition: service_healthy
+    mem_limit: 512m
+    stop_grace_period: 45s
+  postgres:
+    image: postgres:18-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: center_ai
+      POSTGRES_USER: center_ai_owner
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a random database administrator password}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Set a separate application database password}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    volumes:
+      - postgres_data:/var/lib/postgresql
+      - ./infra/postgres/002-app-role.sh:/docker-entrypoint-initdb.d/002-app-role.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U center_ai_owner -d center_ai"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    mem_limit: 256m
+    command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=30"]
+volumes:
+  postgres_data:
+  app_backups:

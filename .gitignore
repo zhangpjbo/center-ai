@@ -1,0 +1,15 @@
+/target/
+/artifacts/
+/node_modules/
+.env
+.env.*
+!.env.example
+/.cargo/config.toml
+/.claude/
+*.log
+.DS_Store
+
+__pycache__/
+/test-results/
+/playwright-report/
+/.tools/
